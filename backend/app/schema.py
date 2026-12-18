@@ -10,6 +10,13 @@ class UserOut(BaseModel):
     email: str
     role: str
 
+class ChangePasswordRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    current_password: str = Field(min_length=1, max_length=128)
+    new_password: str = Field(min_length=8, max_length=128)
+class MeOut(UserOut):
+    can_change_password: bool
+
 class StaffCreate(BaseModel):
     model_config = ConfigDict(extra="forbid")
     full_name: str = Field(min_length=1, max_length=120)

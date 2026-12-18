@@ -2,21 +2,10 @@
 import { useState, useEffect } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { apiRequest } from "../api";
-import {
-  LayoutDashboard,
-  Users,
-  Droplet,
-  ClipboardList,
-  Activity,
-  BarChart3,
-  Settings,
-  LogOut,
-  Sun,
-  Moon,
-  BrainCircuit,
-  Bot
-} from "lucide-react";
+import {LayoutDashboard,Users,Droplet,ClipboardList,Activity,BarChart3,Settings,LogOut,Sun,Moon,BrainCircuit,Bot,UserCog} from "lucide-react";
+import { useAuth } from "../authenticate/AuthenticateContext";
 
+const adminItem = { name: "User Management", path: "/users", icon: UserCog };
 const menuItems = [
   { name: "Dashboard", path: "/dashboard", icon: LayoutDashboard },
   { name: "Donor Screening", path: "/donors", icon: Users },
@@ -36,13 +25,28 @@ export default function MainLayout() {
   const navigate = useNavigate();
   const user = useAuth();
   const items = user?.role === "admin" ? [adminItem, ...menuItems] : menuItems;
+  const [unread, setUnread] = useState(0);
+  useEffect(() => {
+    if (user?.role !== "admin") return;
+    const load = () =>
+      apiRequest("/notifications")
+        .then((data) => setUnread(data.unread))
+        .catch(() => {});
+    load();
+    const timer = setInterval(load, 30000);
+    window.addEventListener("hemomw:notifications", load);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener("hemomw:notifications", load);
+    };
+  }, [user?.role]);
 
   const handleLogout = async (e) => {
     e.preventDefault();
     try {
       await apiRequest("/auth/logout", { method: "POST" });
     } catch (err) {
-      // 401 means the session already ended, so it is safe to leave
+
       if (err.status !== 401) {
         alert("Logout failed. Please check the server and try again.");
         return;
@@ -89,6 +93,9 @@ export default function MainLayout() {
               >
                 <Icon size={19} />
                 <span>{item.name}</span>
+                {item.path === "/users" && unread > 0 && (
+                  <span className="nav-badge">{unread}</span>
+                )}
               </NavLink>
             );
           })}

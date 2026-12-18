@@ -1,0 +1,13 @@
+user_id,full_name,role,email,status,can_approve_outreach,password_hash
+U-001,Dr. Sumaira Qureshi,Admin,sumaira.qureshi@hemomw.example,Active,1,SET_BY_SEED_SCRIPT (use bcrypt; do not store plaintext)
+U-002,Dr. Imran Siddiqui,Blood Bank Manager,imran.siddiqui@hemomw.example,Active,1,SET_BY_SEED_SCRIPT (use bcrypt; do not store plaintext)
+U-003,Dr. Nadia Hashmi,Medical Officer,nadia.hashmi@hemomw.example,Active,1,SET_BY_SEED_SCRIPT (use bcrypt; do not store plaintext)
+U-004,Dr. Farhan Memon,Medical Officer,farhan.memon@hemomw.example,Active,1,SET_BY_SEED_SCRIPT (use bcrypt; do not store plaintext)
+U-005,Kashif Ansari,Lab Technician,kashif.ansari@hemomw.example,Active,0,SET_BY_SEED_SCRIPT (use bcrypt; do not store plaintext)
+U-006,Rubina Baloch,Lab Technician,rubina.baloch@hemomw.example,Active,0,SET_BY_SEED_SCRIPT (use bcrypt; do not store plaintext)
+U-007,Shahzad Khoso,Phlebotomist,shahzad.khoso@hemomw.example,Active,0,SET_BY_SEED_SCRIPT (use bcrypt; do not store plaintext)
+U-008,Amina Rizvi,Phlebotomist,amina.rizvi@hemomw.example,Active,0,SET_BY_SEED_SCRIPT (use bcrypt; do not store plaintext)
+U-009,Tahir Mehmood,Inventory Officer,tahir.mehmood@hemomw.example,Active,0,SET_BY_SEED_SCRIPT (use bcrypt; do not store plaintext)
+U-010,Sadia Naqvi,Data Analyst,sadia.naqvi@hemomw.example,Active,0,SET_BY_SEED_SCRIPT (use bcrypt; do not store plaintext)
+U-011,Mehak Younus,Admin,mehak.younus@hemomw.example,Active,1,SET_BY_SEED_SCRIPT (use bcrypt; do not store plaintext)
+U-012,Warishah Murtaza,Data Analyst,warishah.murtaza@hemomw.example,Active,0,SET_BY_SEED_SCRIPT (use bcrypt; do not store plaintext)

@@ -79,10 +79,6 @@ function StaffManagement() {
         </div>
         <div>
           <h3>{editingId ? "Edit Staff Account" : "Register Staff Account"}</h3>
-          <p>
-            Only accounts created here can sign in. Staff cannot register
-            themselves, and administrators are created on the server.
-          </p>
         </div>
       </div>
 

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Navigate } from "react-router-dom";
 import { apiRequest } from "../api";
-import { AuthContext } from "../authenticate/AuthenticateContext";
+import { AuthenticateContext } from "../authenticate/AuthenticateContext";
 
 function ProtectedRoute({ children }) {
   const [user, setUser] = useState(null);
@@ -18,7 +18,7 @@ function ProtectedRoute({ children }) {
 
   if (status === "checking") return <p style={{ padding: 24 }}>Loading...</p>;
   if (status === "denied") return <Navigate to="/" replace />;
-  return <AuthContext.Provider value={user}>{children}</AuthContext.Provider>;
+  return <AuthenticateContext.Provider value={user}>{children}</AuthenticateContext.Provider>;
 }
 
 export default ProtectedRoute;

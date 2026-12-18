@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {Droplet,Eye,EyeOff,ShieldCheck,Mail,Lock,ArrowRight,Activity} from "lucide-react";
-
+import { homePathFor } from "../authenticate/AuthenticateContext";
 import { apiRequest } from "../api";
 import loginBackground from "../assets/login-lab.png";
 
@@ -12,7 +12,7 @@ function Login() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-  const [mode, setMode] = useState("signin"); // "signin" | "forgot"
+  const [mode, setMode] = useState("signin"); 
   const [notice, setNotice] = useState("");
   const navigate = useNavigate();
 

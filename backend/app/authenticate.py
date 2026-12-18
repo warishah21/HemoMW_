@@ -1,11 +1,12 @@
 from datetime import timedelta
-from fastapi import APIRouter, Depends, HTTPException, Request, Response
+from fastapi import APIRouter,BackgroundTasks, Depends, HTTPException, Request, Response
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 from .config import settings
 from .db import get_db
 from .models import AuditLog, User, utcnow,PasswordResetRequest
-from .schema import LoginRequest, UserOut,ForgotPasswordRequest
+from .notifications import deliver, notify_admins
+from .schema import ChangePasswordRequest, ForgotPasswordRequest, LoginRequest, MeOut, UserOut
 from .security import (COOKIE_NAME,DUMMY_HASH,createToken,get_current_user,password_hasher,)
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
@@ -18,6 +19,31 @@ def audit(db: Session, request: Request, action: str, user=None, detail=None):
             ip_address=request.client.host if request.client else None,
         )
     )
+
+def set_session_cookie(response: Response, user: User) -> None:
+    token = createToken(user)
+    expiry_seconds = settings.session_minutes * 60
+    response.set_cookie(
+        key=COOKIE_NAME,
+        value=token,
+        max_age=expiry_seconds,
+        httponly=True,     
+        samesite="strict", 
+        secure=settings.cookie_secure,
+    )
+
+
+def can_change_password(user: User) -> bool:
+    raw_roles = settings.self_service_password_roles.split(",")
+    allowed_roles = []
+    for role in raw_roles:
+        clean_role = role.strip()
+        if clean_role != "":
+            allowed_roles.append(clean_role)
+    if user.role in allowed_roles:
+        return True
+    else:
+        return False
 
 
 @router.post("/login",response_model=UserOut)
@@ -51,12 +77,11 @@ def login(data: LoginRequest, request: Request, response: Response, db: Session=
     user.last_login_at = utcnow()
     audit(db, request, "login_success", user)
     db.commit()
-
-    response.set_cookie(COOKIE_NAME,createToken(user),max_age=settings.session_minutes * 60,httponly=True, samesite="strict",secure=settings.cookie_secure,)
+    set_session_cookie(response, user)
     return user
 
 @router.post("/forgot-password", status_code=202)
-def forgot_password(data: ForgotPasswordRequest,request: Request,db: Session = Depends(get_db),):
+def forgot_password(data: ForgotPasswordRequest,request: Request,background: BackgroundTasks,db: Session = Depends(get_db),):
     generic_response = {
         "detail": (
             "If this email belongs to a staff account, the administrator "
@@ -82,15 +107,67 @@ def forgot_password(data: ForgotPasswordRequest,request: Request,db: Session = D
         new_request = PasswordResetRequest(user_id=user.id)
         db.add(new_request)
         audit(db, request, "password_reset_requested", user)
+        notification_id = notify_admins(
+            db, "password_reset_requested",
+            f"{user.full_name} ({user.email}) requested a password reset.", user.id,
+        )
         db.commit()
+        background.add_task(deliver, notification_id)
 
     return generic_response
 
 
 @router.get("/me", response_model=UserOut)
 def me(user: User = Depends(get_current_user)):
-    return user
+    return MeOut(**UserOut.model_validate(user).model_dump(), can_change_password=can_change_password(user))
 
+@router.post("/change-password")
+def change_password(
+    data: ChangePasswordRequest,
+    request: Request,
+    response: Response,
+    background: BackgroundTasks,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    if not can_change_password(user):
+        audit(db, request, "password_change_blocked", user)
+        db.commit()
+        raise HTTPException(403, "Password changes are handled by an administrator")
+    if user.locked_until and user.locked_until > utcnow():
+        raise HTTPException(429, "Too many failed attempts. Try again later.")
+
+    if not password_hasher.verify(data.current_password, user.password_hash):
+        # A stolen session must not be able to guess the current password freely
+        user.failed_logins += 1
+        if user.failed_logins >= settings.maxLoginFails:
+            user.locked_until = utcnow() + timedelta(minutes=settings.lockoutMinutes)
+            user.failed_logins = 0
+        audit(db, request, "password_change_failed", user)
+        db.commit()
+        raise HTTPException(400, "Current password is incorrect")
+    if data.new_password == data.current_password:
+        raise HTTPException(400, "The new password must be different from the current one")
+
+    user.password_hash = password_hasher.hash(data.new_password)
+    user.failed_logins = 0
+    user.locked_until = None
+    user.token_version += 1  # signs out every other device
+    for pending in db.scalars(
+        select(PasswordResetRequest).where(
+            PasswordResetRequest.user_id == user.id, PasswordResetRequest.resolved_at.is_(None)
+        )
+    ):
+        pending.resolved_at = utcnow()
+    audit(db, request, "password_changed", user)
+    notification_id = notify_admins(
+        db, "password_changed", f"{user.full_name} ({user.email}) changed their password.", user.id
+    )
+    db.commit()
+    background.add_task(deliver, notification_id)
+
+    set_session_cookie(response, user) 
+    return {"detail": "Password updated"}
 
 @router.post("/logout", status_code=204)
 def logout(request: Request,response: Response,user: User = Depends(get_current_user),db: Session = Depends(get_db),):

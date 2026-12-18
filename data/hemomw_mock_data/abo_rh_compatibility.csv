@@ -1,0 +1,17 @@
+recipient_group,component,compatible_donor_groups
+A+,PRBC,A+ | A- | O+ | O-
+A-,PRBC,A- | O-
+B+,PRBC,B+ | B- | O+ | O-
+B-,PRBC,B- | O-
+AB+,PRBC,AB+ | AB- | A+ | A- | B+ | B- | O+ | O-
+AB-,PRBC,AB- | A- | B- | O-
+O+,PRBC,O+ | O-
+O-,PRBC,O-
+A+,FFP,A|AB (ABO plasma; Rh not considered)
+A-,FFP,A|AB (ABO plasma; Rh not considered)
+B+,FFP,B|AB (ABO plasma; Rh not considered)
+B-,FFP,B|AB (ABO plasma; Rh not considered)
+AB+,FFP,AB (ABO plasma; Rh not considered)
+AB-,FFP,AB (ABO plasma; Rh not considered)
+O+,FFP,O|A|B|AB (ABO plasma; Rh not considered)
+O-,FFP,O|A|B|AB (ABO plasma; Rh not considered)

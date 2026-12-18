@@ -1,5 +1,8 @@
 
 import { useState } from "react";
+
+import { apiRequest } from "../api";
+import { useAuth } from "../authenticate/AuthenticateContext";
 import {
   User,
   Lock,
@@ -10,6 +13,8 @@ import {
 } from "lucide-react";
 
 function Settings() {
+  const authUser = useAuth();
+  const canChangePassword = authUser?.can_change_password;
   const [profile, setProfile] = useState({
     name: "Blood Bank Administrator",
     email: "admin@hemomw.com",
@@ -50,7 +55,7 @@ function Settings() {
     setMessage("");
   };
 
-  const handleSave = (e) => {
+  const handleSave = async (e) => {
     e.preventDefault();
 
     if (passwords.new || passwords.confirm || passwords.current) {
@@ -67,6 +72,26 @@ function Settings() {
         setMessage("New password and confirmation do not match.");
         return;
       }
+
+      if (passwords.new.length < 8) {
+        setMessage("The new password needs at least 8 characters.");
+        return;
+      }
+
+      try {
+        const res = await apiRequest("/auth/change-password", {
+          method: "POST",
+          body: {
+            current_password: passwords.current,
+            new_password: passwords.new,
+          },
+        });
+        setMessage(res.detail);
+        setPasswords({ current: "", new: "", confirm: "" });
+      } catch (err) {
+        setMessage(err.message);
+      }
+      return;
     }
 
     setMessage("Your changes have been saved in this session.");
@@ -143,53 +168,70 @@ function Settings() {
           </div>
         </div>
 
-        {/* Password Settings */}
-        <div className="settings-card">
-          <div className="settings-card-heading">
-            <div className="settings-icon">
-              <Lock />
+        {/* Password Settings (can be switched off per role with SELF_SERVICE_PASSWORD_ROLES) */}
+        {canChangePassword ? (
+          <div className="settings-card">
+            <div className="settings-card-heading">
+              <div className="settings-icon">
+                <Lock />
+              </div>
+              <div>
+                <h3>Change Password</h3>
+                <p>Update your account password.</p>
+              </div>
             </div>
-            <div>
-              <h3>Change Password</h3>
-              <p>Update your account password.</p>
+
+            <div className="settings-form-grid">
+              <div className="settings-field">
+                <label>Current Password</label>
+                <input
+                  type="password"
+                  name="current"
+                  placeholder="Enter current password"
+                  value={passwords.current}
+                  onChange={handlePasswordChange}
+                />
+              </div>
+
+              <div className="settings-field">
+                <label>New Password</label>
+                <input
+                  type="password"
+                  name="new"
+                  placeholder="Enter new password"
+                  value={passwords.new}
+                  onChange={handlePasswordChange}
+                />
+              </div>
+
+              <div className="settings-field">
+                <label>Confirm New Password</label>
+                <input
+                  type="password"
+                  name="confirm"
+                  placeholder="Confirm new password"
+                  value={passwords.confirm}
+                  onChange={handlePasswordChange}
+                />
+              </div>
             </div>
           </div>
-
-          <div className="settings-form-grid">
-            <div className="settings-field">
-              <label>Current Password</label>
-              <input
-                type="password"
-                name="current"
-                placeholder="Enter current password"
-                value={passwords.current}
-                onChange={handlePasswordChange}
-              />
-            </div>
-
-            <div className="settings-field">
-              <label>New Password</label>
-              <input
-                type="password"
-                name="new"
-                placeholder="Enter new password"
-                value={passwords.new}
-                onChange={handlePasswordChange}
-              />
-            </div>
-
-            <div className="settings-field">
-              <label>Confirm New Password</label>
-              <input
-                type="password"
-                name="confirm"
-                placeholder="Confirm new password"
-                value={passwords.confirm}
-                onChange={handlePasswordChange}
-              />
+        ) : (
+          <div className="settings-card">
+            <div className="settings-card-heading">
+              <div className="settings-icon">
+                <Lock />
+              </div>
+              <div>
+                <h3>Change Password</h3>
+                <p>
+                  Password changes for your role are handled by an administrator.
+                  Ask them to set a new password for you.
+                </p>
+              </div>
             </div>
           </div>
-        </div>
+        )}
 
         {/* Notification Settings */}
         <div className="settings-card">

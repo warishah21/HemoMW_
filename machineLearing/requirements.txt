@@ -1,0 +1,10 @@
+numpy
+pandas
+matplotlib
+scikit-learn
+statsmodels
+xgboost
+joblib
+jupyter
+ipykernel
+nbconvert

@@ -1,0 +1,4 @@
+component_code,component_name,storage_temperature,shelf_life_days,notes
+PRBC,Packed red blood cells,2-6 C,35,CPDA-1 bag; use FEFO
+PLT,Random-donor platelets,"20-24 C, continuous agitation",5,Highest wastage risk
+FFP,Fresh frozen plasma,<= -30 C,365,Thaw before issue; use within 24 h of thawing

@@ -1,4 +1,6 @@
+import NotificationsPanel from "../components/NotificationsPanel";
 import StaffManagement from "../components/StaffManagement";
+
 
 function UserManagement() {
   return (
@@ -9,7 +11,7 @@ function UserManagement() {
           <p>Register staff accounts and update their details.</p>
         </div>
       </div>
-
+      <NotificationsPanel/>   
       <StaffManagement />
     </div>
   );

@@ -1,0 +1,6 @@
+﻿template_id,language,purpose,body
+T01,Urdu,Emergency request,السلام علیکم! ہمارے بلڈ بینک میں {blood_group} گروپ کے خون کی فوری ضرورت ہے۔ اگر آپ آج عطیہ دے سکتے ہیں تو براہِ کرم YES لکھ کر جواب دیں۔ شکریہ۔ رکنے کے لیے STOP لکھیں۔
+T02,Roman Urdu,Emergency request,Assalam-o-Alaikum! Hamare blood bank mein {blood_group} blood ki fori zaroorat hai. Agar aap aaj donate kar saktay hain to YES likh kar reply karein. Shukriya. Rukne ke liye STOP likhein.
+T03,English,Emergency request,Assalam-o-Alaikum! Urgent need for {blood_group} blood at {blood_bank_name}. Reply YES if you can donate today. Reply STOP to opt out.
+T04,English,Donation reminder,"Dear {donor_name}, you are eligible to donate again from {eligible_date}. Visit {blood_bank_name} (open 9am-8pm). Reply STOP to opt out."
+T05,Roman Urdu,Donation reminder,"Mohtaram {donor_name}, aap {eligible_date} se dobara blood donate kar saktay hain. {blood_bank_name} subah 9 se raat 8 baje tak khula hai. Rukne ke liye STOP likhein."

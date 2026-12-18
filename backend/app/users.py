@@ -1,9 +1,10 @@
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter,BackgroundTasks, Depends, HTTPException, Request
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from .authenticate import audit
 from .db import get_db
+from .notifications import deliver, notify_admins
 from .models import User,utcnow,PasswordResetRequest
 from .schema import StaffCreate, StaffOut, StaffUpdate
 from .security import password_hasher, require_role
@@ -46,7 +47,7 @@ def create_user(data: StaffCreate,request: Request,admin: User = Depends(require
 
 
 @router.patch("/{user_id}", response_model=StaffOut)
-def update_user(user_id: int,data: StaffUpdate,request: Request,admin: User = Depends(require_role("admin")),db: Session = Depends(get_db),):
+def update_user(user_id: int,data: StaffUpdate,request: Request,background: BackgroundTasks,admin: User = Depends(require_role("admin")),db: Session = Depends(get_db),):
     user = db.get(User, user_id)
     if not user:
         raise HTTPException(404, "User not found")
@@ -76,6 +77,7 @@ def update_user(user_id: int,data: StaffUpdate,request: Request,admin: User = De
         user.failed_logins = 0
         user.locked_until = None
         changes.append("password reset")
+        reset_done = True
         open_requests_query = select(PasswordResetRequest).where(
             PasswordResetRequest.user_id == user.id,
             PasswordResetRequest.resolved_at.is_(None),
@@ -88,9 +90,18 @@ def update_user(user_id: int,data: StaffUpdate,request: Request,admin: User = De
         user.token_version += 1 
         log_message = f"{user.email}: {', '.join(changes)}"
         audit(db, request, "user_updated", admin, log_message)
+    notification_id = None
+    if reset_done:
+        audit(db, request, "password_reset_completed", admin, user.email)
+        notification_id = notify_admins(
+            db, "password_reset_completed",
+            f"{admin.full_name} set a new password for {user.full_name} ({user.email}).", user.id,
+        )
     try:
         db.commit()
     except IntegrityError:
         db.rollback()
         raise HTTPException(409, "A user with that email already exists")
+    if notification_id:
+        background.add_task(deliver, notification_id)
     return user
